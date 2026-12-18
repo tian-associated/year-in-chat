@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;base-uri 'none';form-action 'none'">
+<title>Year in Chat · 我的 ChatGPT 年度回顾</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#181b18;font:16px Arial,'Microsoft YaHei',sans-serif}body,main{min-height:100svh;display:flex;flex-direction:column}main{padding:0 5vw}header,footer,nav,section,.row{display:flex;align-items:center;justify-content:space-between}header,footer{height:95px;gap:10px}header{font-size:21px;letter-spacing:-.8px;font-weight:600}button,a,select{color:inherit;font:inherit;cursor:pointer}button,select{border:1px solid #181b1830;background:none;border-radius:40px;padding:11px 19px;font-size:14px}button:hover,a:hover{opacity:.68}.dark{background:#161916;color:white;border:none;padding:15px 24px}nav{gap:12px}section{flex:1;padding:3vh 3vw;gap:3vw}article,aside{width:48%;min-width:0}aside{position:relative;text-align:center}canvas{width:100%;display:block}h1{font-size:clamp(42px,5.65vw,105px);letter-spacing:-.065em;line-height:1.16;margin:30px 0;font-weight:600}p{line-height:1.8;color:#50564f;margin:18px 0 30px;max-width:31em}small,footer,summary{font-size:13px;color:#60665e}summary{cursor:pointer}.meta{font:13px monospace;letter-spacing:1px;color:#116957}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#159372;margin-right:8px}footer{border-top:1px solid #181b1826}#track{display:flex;gap:6px}#track button{border:none;padding:12px 0;width:clamp(16px,3vw,50px)}#track button:after{display:block;content:'';height:3px;background:#d9dcd4}#track button.on:after{background:#181b18}.row{gap:10px;flex-wrap:wrap;justify-content:flex-start}dialog{padding:32px;border:0;border-radius:22px;width:min(92vw,480px);background:#faf9f4}dialog::backdrop{background:#16191666}a{text-underline-offset:4px}#plot{display:flex;height:260px;align-items:end;gap:1%;border-bottom:1px solid #bbb;margin-bottom:40px}i{flex:1;position:relative;background:#138871;border-radius:6px 6px 0 0}i small{position:absolute;top:100%;left:50%;transform:translate(-50%,10px)}.bar{background:#dde8df;border-radius:8px;margin:10px 0 24px}.bar div{height:10px;background:#14866d;border-radius:8px}.label{display:flex;justify-content:space-between}#err{color:#a33}#art{max-height:66vh;object-fit:contain}b{font-weight:500;color:#12836a}button:disabled{opacity:.3}#poster{max-height:65vh;object-fit:contain}article{animation:up .45s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}}@media(max-width:760px){header,footer{height:70px}header{font-size:17px}section{flex-direction:column-reverse;justify-content:center;gap:20px;padding:16px 2vw 28px}article,aside{width:100%}h1{font-size:clamp(39px,10vw,64px);margin:13px 0}p{margin:10px 0 18px;font-size:14px}#art{height:32svh}#poster{height:37svh}#plot{height:22svh}button{padding:9px 13px}footer nav{gap:5px}footer small{font-size:11px}.bar{margin:7px 0 14px}.label{font-size:14px}}@media(prefers-reduced-motion:reduce){article{animation:none}}
+</style>
+<main><header>Year in Chat<nav><button onclick="info.showModal()">关于</button><button onclick="upload.showModal()">导入记录 ↗</button></nav></header>
+<section id="stage" aria-live="polite"></section>
+<footer><small id="counter"></small><div id="track"></div><nav><button aria-label="上一页" id="back" onclick="go(page-1)">←</button><button aria-label="下一页" onclick="go(page+1)">→</button></nav></footer></main>
+<dialog id="upload"><h2>打开你的年度回顾</h2><p>从 <a href="https://help.openai.com/en/articles/7260999" target="_blank" rel="noreferrer">ChatGPT 导出数据</a>，解压后选择 conversations.json 或全部 conversations-*.json 分卷。仅在当前页面内存中统计，刷新即清除。</p><select aria-label="年份" id="year"></select> <button class="dark" onclick="files.click()">选择 JSON 文件</button><input id="files" hidden multiple type="file" accept=".json"><p id="err" role="status"></p><button onclick="upload.close()">关闭</button></dialog>
+<dialog id="info"><h2>关于这份回顾</h2><p>独立开源项目，与 OpenAI 无隶属关系。公开示例为虚构数据。按北京时间统计所选年份当前分支中的可见用户消息，按消息 ID 去重。文字量仅含非空白文本字符。主题按关键词匹配，一条消息可命中多个主题。称号仅供娱乐。</p><p>记录缺失、分支和导出格式会影响结果。空白月份仅表示没有记录。图片仅包含部分汇总指标，分享前请检查。</p><div class="row"><button onclick="info.close()">关闭</button><a href="https://github.com/tian-associated/year-in-chat" target="_blank" rel="noreferrer">GitHub 源码 ↗</a></div></dialog>
+<script src="stats.js"></script><script>
+const personal=null
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US'),max=a=>a.indexOf(Math.max(...a))
+let page=0,r=personal||report(Array.from({length:1800},(_,i)=>[i>>2,i,Date.UTC(2026,0,1+(i*71%341),Math.floor(11+7*Math.sin(i*17)))/1000,['代码','代码 数学','论文','照片','翻译','计划','推导','实验','代码'][i%9]]),2026),source=personal?'本机备份 · 截至 11 月 26 日 · 缺 62 份正文':'示例数据',frame
+for(let y=Math.max(2026,new Date().getFullYear());y>=2022;y--)$('year').add(new Option(y,y))
+$('files').onchange=async e=>{
+ $('err').textContent='正在本地统计…'
+ try{let rows=[]
+ for(const f of e.target.files)rows=rows.concat(parse(JSON.parse(await f.text())))
+ r=report(rows,+$('year').value);source='本地导入';$('upload').close();$('err').textContent='';go(0)
+ }catch(x){$('err').textContent=x.message.startsWith('所选')?x.message:'无法读取，请检查 JSON 文件及格式。'}finally{e.target.value=''}
+}
+function art(c,t=0){
+ const ctx=c.getContext('2d'),pi=Math.PI
+ ctx.clearRect(0,0,1000,1000)
+ for(let i=0;i<230;i++){
+ let u=i*pi/115,s=Math.sin(u*3+t),a=u+.54*s+t*.14
+ ctx.beginPath()
+ for(let j=0;j<=144;j++){
+ let v=j*pi/72,R=292+60*s+(118+40*Math.cos(3*u+t))*Math.cos(v),z=150*Math.sin(v)+130*Math.cos(3*u+t)
+ let x=R*Math.cos(a),y=R*Math.sin(a)*.77+z*.59
+ ctx.lineTo(500+.87*x+.49*y,500-.49*x+.87*y)
+ }
+ ctx.strokeStyle='hsla('+(175+49*Math.sin(u+t)+18*s)+',76%,'+(32+15*s)+'%,.49)';ctx.lineWidth=1.55;ctx.stroke()
+ }
+}
+function bars(a,step){return '<div id="plot">'+a.map((v,i)=>'<i title="'+v+' 条" style="height:'+100*v/Math.max(...a)+'%;background:'+(i===max(a)?'#0e735e':'#9bcbbb')+'"><small>'+(i%step?'':i+(step===1?1:0))+'</small></i>').join('')+'</div><small>'+(step===1?'月份 · 空白表示无记录':'小时 · 北京时间')+'</small>'}
+function calendar(){
+ const y=r.year,first=Date.UTC(y,0,1),maxDay=Math.max(...Object.values(r.days))
+ let grid='<div style="display:grid;grid-template-columns:repeat(23,1fr);gap:3px;margin-bottom:16px">'
+ for(let t=first;t<Date.UTC(y+1,0,1);t+=86400000){
+ const date=new Date(t).toISOString().slice(0,10),v=r.days[date]
+ grid+='<div title="'+date+' · '+(v?v+' 条':'无记录')+'" style="aspect-ratio:1;border-radius:25%;background:'+(v?'rgba(5,126,98,'+(.2+.8*Math.sqrt(v/maxDay))+')':'#e5e6df')+'"></div>'
+ }
+ return grid+'</div><small>从 1 月 1 日逐行排列 · 颜色越深，消息越多 · 灰色为无记录</small>'
+}
+function go(i){
+ cancelAnimationFrame(frame);page=(i+7)%7
+ let dates=Object.keys(r.days).sort(),peak=dates.reduce((a,b)=>r.days[a]>=r.days[b]?a:b),m=max(r.months),h=max(r.hours),top=r.rank[0]?.[0]||'自由探索',title=({'科研阅读':'文献侦探','物理探索':'宇宙观察员','代码与工具':'数字工匠','影像创作':'光影收藏家','数学推演':'公式解谜人','日常规划':'生活策划师','语言学习':'词句收藏家','星空观测':'追星人'})[top]||'好奇心收藏家'
+ let [tag,head,body,graphic,action]=[
+ ['序章','这一年，<br>你问了什么？','你的 ChatGPT 年度回顾，从第一条消息开始。'+(personal?'<br>仅统计已保存的 422 份会话。':''),null,source==='示例数据'?'浏览示例':'开始回顾'],
+ ['相遇','<b>'+fmt(r.n)+'</b> 条消息','从 '+dates[0].slice(5).replace('-',' 月 ')+' 日到 '+dates.at(-1).slice(5).replace('-',' 月 ')+' 日，你在 '+r.count+' 个会话里写下了 '+fmt(r.chars)+' 个非空白字符。<br>记录最多的是 '+(m+1)+' 月，共 '+r.months[m]+' 条。',bars(r.months,1),'看看哪天最忙'],
+ ['足迹','有 <b>'+dates.length+'</b> 天，<br>你来过这里。','最长的一次，你连续 '+r.streak+' 天发来消息。<br>'+Number(peak.slice(5,7))+' 月 '+Number(peak.slice(8))+' 日最热闹，一天里留下了 '+r.days[peak]+' 条消息。',calendar(),'看看生物钟'],
+ ['时刻',h+' 点到 '+(h+1)+' 点，<br>灵感最常来访。','在这个时段，你发出了 '+r.hours[h]+' 条消息，占记录的 '+(100*r.hours[h]/r.n).toFixed(1)+'%。',bars(r.hours,3),'看看常聊的话题'],
+ ['主题',top+'<br>是你的年度'+(r.rank.length?'主题。':'风格。'),r.rank.length?'有 '+r.rank[0][1]+' 条消息命中了这个主题。<br>按关键词统计，同一条消息可计入多个主题。':'已有词表没有匹配到你的话题。',r.rank.slice(0,5).map(([k,v])=>'<div class="label">'+k+'<span>'+v+' 条</span></div><div class="bar"><div style="width:'+v*100/r.rank[0][1]+'%"></div></div>').join(''),'揭晓年度称号'],
+ ['称号',title, '在一个会话里，你最多发了 '+r.longest+' 条消息。<br>'+ (top==='科研阅读'?'从读懂一篇论文，到问出自己的问题。明年，你想验证哪个猜想？':'回看「'+top+'」这条线索，明年你还想问什么？'),null,'生成纪念卡'],
+ ['尾声','明年，<br>继续好奇。','这张卡片只保留年度称号和几项统计。保存前，请确认你愿意分享这些内容。','<canvas id="poster" width="1080" height="1440"></canvas>','保存纪念卡 ↓']
+ ][page]
+ $('stage').innerHTML='<article><div class="meta"><span class="dot"></span>'+r.year+' / '+tag+' · '+source+'</div><h1>'+head+'</h1><p>'+body+'</p><div class="row"><button class="dark" id="next">'+action+(page===6?'':'　→')+'</button>'+(page===6?'<button onclick="go(0)">再看一遍</button>':page===0&&source==='示例数据'?'<button onclick="upload.showModal()">生成我的年报</button>':'')+'</div></article><aside>'+(graphic||'<canvas id="art" width="1000" height="1000"></canvas>')+'</aside>'
+ $('counter').textContent='0'+(page+1)+' / 07';$('back').disabled=!page
+ $('track').innerHTML=Array.from({length:7},(_,j)=>'<button aria-label="第 '+(j+1)+' 页" class="'+(j<=page?'on':'')+'" onclick="go('+j+')"></button>').join('')
+ if($('art')){let last=0;function draw(t){if(!last||t-last>65){art($('art'),page+t*.00012);last=t}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(draw)}draw(0)}
+ if(page===6){
+ let c=$('poster'),x=c.getContext('2d'),a=document.createElement('canvas');a.width=a.height=1000;art(a,2)
+ x.fillStyle='#f1f3e9';x.fillRect(0,0,1080,1440);x.drawImage(a,155,108,770,770);x.fillStyle='#16221f'
+ function write(s,y,size){x.font='bold '+size+'px Arial, Microsoft YaHei';x.fillText(s,70,y,940)}
+ write('Year in Chat   /   '+r.year,94,44);write(title,995,110);write(fmt(r.n)+' 条消息    '+dates.length+' 个活跃日',1130,59);write('年度主题  /  '+top,1230,48);write(source,1360,32)
+ }
+ $('next').onclick=()=>{if(page!==6)return go(page+1);let a=document.createElement('a');a.download='Year-in-Chat-'+r.year+'.png';a.href=$('poster').toDataURL();a.click()}
+}
+let start
+$('stage').ontouchstart=e=>start=e.touches[0].clientX
+$('stage').ontouchend=e=>{let dx=start-e.changedTouches[0].clientX;if(Math.abs(dx)>65)go(page+Math.sign(dx))}
+onkeydown=e=>{if(!document.querySelector('dialog[open]')&&['ArrowRight','ArrowLeft'].includes(e.key))go(page+(e.key==='ArrowRight'?1:-1))}
+go(0)
+</script></html>
